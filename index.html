@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FridgeOrganizing · Prototipo MVP</title>
+<style>
+:root{--pri:#1F6F6B;--soft:#D6ECEA;--ink:#0B3B39;--bg:#F4FAF9;--card:#fff;--line:#9CC7C3;--wbg:#FDE8C8;--wb:#E08A00;--wtx:#5A3600;--err:#B02A37;--ebg:#F8D7DA;--fs:16px;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0E1C1B;--card:#16302E;--ink:#E6F2F1;--soft:#1F4542;--line:#3C7773;--pri:#5FB8B2}}
+:root[data-theme="dark"]{--bg:#0E1C1B;--card:#16302E;--ink:#E6F2F1;--soft:#1F4542;--line:#3C7773;--pri:#5FB8B2}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:var(--fs)/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+#app{max-width:420px;margin:0 auto;min-height:100vh;padding:16px 18px 40px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.top span{font-weight:700}.bar{height:8px;border-radius:99px;background:var(--soft);margin:8px 0 18px;overflow:hidden}.bar i{display:block;height:100%;background:var(--pri);transition:width .2s}
+.scr{display:none}.scr.on{display:block}
+h1{font-size:1.45em;margin:0 0 6px}h2{font-size:1.1em;margin:16px 0 6px}p{margin:6px 0}.mut{opacity:.8;font-size:.9em}
+.card{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0}
+.card.res{border-color:var(--pri)}.card.soon{border-color:var(--wb)}.card.dead{border-color:var(--err)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.chip{display:inline-block;border-radius:99px;padding:4px 12px;font-size:.88em;font-weight:600;margin-top:6px}
+.c-ok{background:var(--soft);color:var(--ink)}.c-soon{background:var(--wbg);color:var(--wtx);border:1px solid var(--wb)}.c-dead{background:var(--err);color:#fff}
+.tag{display:inline-block;border:2px solid var(--pri);color:var(--pri);border-radius:99px;padding:2px 10px;font-size:.82em;font-weight:700}
+.sim{display:inline-block;background:var(--wbg);border:2px dashed var(--wb);color:var(--wtx);border-radius:99px;padding:3px 12px;font-weight:700;font-size:.85em}
+button{min-height:48px;border-radius:12px;border:2px solid var(--pri);font:inherit;font-weight:700;padding:10px 16px;width:100%;margin:6px 0;cursor:pointer;background:transparent;color:var(--pri)}
+button.p{background:#1F6F6B;color:#fff;border-color:#1F6F6B}button.d{border-color:var(--err);color:var(--err)}button.s{width:auto;min-height:44px;margin:0;padding:6px 12px}
+button:active{filter:brightness(.85)}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--wb);outline-offset:2px}
+input,select{width:100%;min-height:48px;font:inherit;padding:8px 12px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);margin:4px 0 10px}
+label{font-weight:600}.sw{display:flex;align-items:center;gap:10px;min-height:48px}.sw input{width:28px;height:28px;min-height:0;margin:0}
+.msg{border-radius:12px;padding:12px 14px;margin:10px 0;border:2px solid var(--pri);background:var(--soft);color:var(--ink)}
+.msg.e{background:var(--ebg);border-color:var(--err);color:#58151C}.msg.w{background:var(--wbg);border-color:var(--wb);color:var(--wtx)}
+.scan{height:150px;border:3px dashed var(--pri);border-radius:16px;display:grid;place-items:center;margin:12px 0;font-weight:600;text-align:center;padding:8px}
+.hide{display:none}
+@media (prefers-reduced-motion:no-preference){.scr.on{animation:f .15s ease-out}@keyframes f{from{opacity:.4}to{opacity:1}}}
+</style>
+</head>
+<body>
+<div id="app">
+<div class="top"><span id="pn"></span><button class="s" id="tz" onclick="tz()">Texto grande</button></div>
+<div class="bar"><i id="pb"></i></div>
+
+<section class="scr on" id="P1"><h1>Añadir un producto</h1><p class="mut">Has vuelto de la compra. Escanea el ticket o el código.</p>
+<div class="scan" id="sc">Marco de lectura (simulado)</div>
+<div id="er" class="msg e hide" role="alert">✕ No se pudo leer el ticket. Prueba de nuevo o añádelo a mano.</div>
+<div id="ok" class="msg hide" role="status">✓ Producto leído</div>
+<button class="p" id="b1" onclick="scan()">Escanear (simulado)</button>
+<button class="d" id="b2" onclick="fail()">Simular fallo de lectura</button>
+<button id="b3" class="hide" onclick="retry()">Probar de nuevo</button>
+<button id="b4" class="hide" onclick="manual()">Añadirlo a mano</button>
+<p class="mut"><span class="sim">SIMULADO</span> La cámara que reconoce productos sola es una idea FuturX y no está en este MVP.</p></section>
+
+<section class="scr" id="P2"><h1>Confirmar producto</h1>
+<label for="n">Producto</label><input id="n" value="Yogur natural">
+<label for="d">Caducidad</label><input id="d" type="date" onchange="chip()">
+<div class="msg w">ⓘ Fecha orientativa, revísala. La app te avisa, pero no garantiza que un alimento sea seguro.</div>
+<p>Estado previsto: <span id="c" class="chip"></span></p>
+<button class="p" onclick="go(3)">Confirmar y continuar</button><button onclick="go(1)">Volver</button></section>
+
+<section class="scr" id="P3"><h1>Reservar</h1>
+<label class="sw"><input type="checkbox" id="r" checked onchange="prev()"> 🔒 Reservado para mí</label>
+<p class="mut">Es un acuerdo visible para la casa: no bloquea la nevera.</p>
+<label for="v">¿Qué ven los demás?</label>
+<select id="v" onchange="prev()"><option value="f">Solo la fecha de caducidad</option><option value="o">Nada: producto oculto</option><option value="t">Todo el producto</option></select>
+<div class="card"><strong>Así lo ven tus convivientes</strong><p id="pv"></p></div>
+<p class="mut">No se registra quién consume o retira cada producto.</p>
+<button class="p" onclick="save()">Guardar</button><button onclick="go(2)">Volver</button></section>
+
+<section class="scr" id="P4"><h1>Tu nevera</h1>
+<div class="msg" role="status" id="sv"></div><div id="list"></div>
+<p class="mut">Ordenado por lo que caduca antes.</p>
+<button class="p" onclick="go(5)">Continuar: pasan los días…</button></section>
+
+<section class="scr" id="P5"><h1>Aviso</h1>
+<div id="aw"><div class="msg w">⚠ Revisa este producto antes de consumirlo: <strong id="an"></strong> caduca hoy. La fecha es orientativa.</div>
+<button class="p" onclick="end('consumido',1)">Marcar como consumido</button>
+<button onclick="end('pospuesto',0)">Recordármelo más tarde</button>
+<button class="d" onclick="end('avisos',0)">No quiero más avisos</button></div>
+<div id="fin" class="hide"><div class="msg" role="status" id="fm"></div>
+<button id="un" onclick="undo()">Deshacer</button>
+<p><strong>Fin del recorrido.</strong></p><button class="p" onclick="again()">Repetir el recorrido</button></div></section>
+</div>
+<script>
+var cur=1,P={n:'',d:4,r:1,v:'f'};
+function days(s){if(!s)return 4;var a=new Date();a.setHours(0,0,0,0);return Math.round((new Date(s+'T00:00:00')-a)/864e5)}
+function ch(d){return d<=0?['c-dead','⚠ Caduca hoy','dead']:d<=3?['c-soon','⏰ Caduca en '+d+' días','soon']:['c-ok','✓ En buen estado','']}
+function vt(v){return v=='o'?'nada (oculto)':v=='t'?'todo el producto':'solo la fecha de caducidad'}
+function go(n){cur=n;for(var i=1;i<=5;i++)document.getElementById('P'+i).classList.toggle('on',i==n);
+document.getElementById('pn').textContent='Paso '+n+' de 5';document.getElementById('pb').style.width=n*20+'%';
+if(n==2)chip();if(n==3)prev();if(n==4)list();if(n==5){document.getElementById('an').textContent=P.n}window.scrollTo(0,0)}
+function show(i,s){document.getElementById(i).classList.toggle('hide',!s)}
+function scan(){show('er',0);show('ok',1);fill('Yogur natural',4);setTimeout(function(){go(2)},700)}
+function fail(){show('ok',0);show('er',1);show('b1',0);show('b2',0);show('b3',1);show('b4',1)}
+function retry(){show('er',0);show('b1',1);show('b2',1);show('b3',0);show('b4',0)}
+function manual(){retry();fill('',4);go(2)}
+function fill(n,d){var x=new Date();x.setDate(x.getDate()+d);document.getElementById('n').value=n;document.getElementById('d').value=x.toISOString().slice(0,10)}
+function chip(){var c=ch(days(document.getElementById('d').value)),e=document.getElementById('c');e.className='chip '+c[0];e.textContent=c[1]}
+function prev(){var v=document.getElementById('v').value,r=document.getElementById('r').checked,t=ch(days(document.getElementById('d').value))[1],n=document.getElementById('n').value||'Producto';
+document.getElementById('pv').innerHTML=!r?n+' · '+t+' (producto común)':v=='o'?'No ven este producto.':v=='t'?n+' · '+t:'Un producto reservado · '+t}
+function save(){P={n:document.getElementById('n').value||'Producto',d:days(document.getElementById('d').value),r:document.getElementById('r').checked?1:0,v:document.getElementById('v').value};
+document.getElementById('sv').textContent=P.r?'✓ Reservado: los demás verán '+vt(P.v)+'.':'✓ Producto añadido a la lista.';go(4)}
+function list(){var a=[{n:'Brick de leche',d:0,r:0},{n:P.n,d:P.d,r:P.r,v:P.v},{n:'Tupper de arroz',d:2,r:0}].sort(function(x,y){return x.d-y.d}),h='';
+a.forEach(function(i){var c=ch(i.d);h+='<div class="card '+(i.r?'res ':'')+c[2]+'"><div class="row"><strong>'+i.n+'</strong>'+(i.r?'<span class="tag">🔒 Reservado</span>':'')+'</div><span class="chip '+c[0]+'">'+c[1]+'</span></div>'});
+document.getElementById('list').innerHTML=h}
+function end(w,u){var m={consumido:'✓ Producto marcado como consumido.',pospuesto:'✓ Te lo recordaremos más tarde.',avisos:'✓ Avisos desactivados. Puedes activarlos de nuevo cuando quieras, sin penalización.'};
+document.getElementById('aw').classList.add('hide');show('fin',1);document.getElementById('fm').textContent=m[w];show('un',u)}
+function undo(){document.getElementById('aw').classList.remove('hide');show('fin',0)}
+function again(){retry();show('ok',0);P={n:'',d:4,r:1,v:'f'};undo();go(1)}
+function tz(){var b=document.documentElement.style.getPropertyValue('--fs')=='22px';document.documentElement.style.setProperty('--fs',b?'16px':'22px');document.getElementById('tz').textContent=b?'Texto grande':'Texto normal'}
+go(1);
+</script>
+</body>
+</html>
