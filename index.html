@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>FridgeOrganizing · Prototipo MVP</title>
 <style>
-:root{--pri:#1F6F6B;--soft:#D6ECEA;--ink:#0B3B39;--bg:#F4FAF9;--card:#fff;--line:#9CC7C3;--wbg:#FDE8C8;--wb:#E08A00;--wtx:#5A3600;--err:#B02A37;--ebg:#F8D7DA;--fs:16px;
+:root{--pri:#1F6F6B;--soft:#D6ECEA;--ink:#0B3B39;--bg:#F4FAF9;--card:#fff;--line:#9CC7C3;--wbg:#FDE8C8;--wb:#E08A00;--wtx:#5A3600;--err:#B02A37;--dng:#B02A37;--ebg:#F8D7DA;--fs:16px;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0E1C1B;--card:#16302E;--ink:#E6F2F1;--soft:#1F4542;--line:#3C7773;--pri:#5FB8B2}}
-:root[data-theme="dark"]{--bg:#0E1C1B;--card:#16302E;--ink:#E6F2F1;--soft:#1F4542;--line:#3C7773;--pri:#5FB8B2}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0E1C1B;--card:#16302E;--ink:#E6F2F1;--soft:#1F4542;--line:#3C7773;--pri:#5FB8B2;--dng:#FF9AA2}}
+:root[data-theme="dark"]{--bg:#0E1C1B;--card:#16302E;--ink:#E6F2F1;--soft:#1F4542;--line:#3C7773;--pri:#5FB8B2;--dng:#FF9AA2}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:var(--fs)/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
 #app{max-width:420px;margin:0 auto;min-height:100vh;padding:16px 18px 40px}
@@ -24,7 +24,7 @@ h1{font-size:1.45em;margin:0 0 6px}h2{font-size:1.1em;margin:16px 0 6px}p{margin
 .tag{display:inline-block;border:2px solid var(--pri);color:var(--pri);border-radius:99px;padding:2px 10px;font-size:.82em;font-weight:700}
 .sim{display:inline-block;background:var(--wbg);border:2px dashed var(--wb);color:var(--wtx);border-radius:99px;padding:3px 12px;font-weight:700;font-size:.85em}
 button{min-height:48px;border-radius:12px;border:2px solid var(--pri);font:inherit;font-weight:700;padding:10px 16px;width:100%;margin:6px 0;cursor:pointer;background:transparent;color:var(--pri)}
-button.p{background:#1F6F6B;color:#fff;border-color:#1F6F6B}button.d{border-color:var(--err);color:var(--err)}button.s{width:auto;min-height:44px;margin:0;padding:6px 12px}
+button.p{background:#1F6F6B;color:#fff;border-color:#1F6F6B}button.d{border-color:var(--dng);color:var(--dng)}button.s{width:auto;min-height:48px;margin:0;padding:6px 12px}
 button:active{filter:brightness(.85)}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--wb);outline-offset:2px}
 input,select{width:100%;min-height:48px;font:inherit;padding:8px 12px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);margin:4px 0 10px}
 label{font-weight:600}.sw{display:flex;align-items:center;gap:10px;min-height:48px}.sw input{width:28px;height:28px;min-height:0;margin:0}
@@ -74,8 +74,8 @@ label{font-weight:600}.sw{display:flex;align-items:center;gap:10px;min-height:48
 <section class="scr" id="P5"><h1>Aviso</h1>
 <div id="aw"><div class="msg w">⚠ Revisa este producto antes de consumirlo: <strong id="an"></strong> caduca hoy. La fecha es orientativa.</div>
 <button class="p" onclick="end('consumido',1)">Marcar como consumido</button>
-<button onclick="end('pospuesto',0)">Recordármelo más tarde</button>
-<button class="d" onclick="end('avisos',0)">No quiero más avisos</button></div>
+<button onclick="end('pospuesto',1)">Recordármelo más tarde</button>
+<button class="d" onclick="end('avisos',1)">No quiero más avisos</button></div>
 <div id="fin" class="hide"><div class="msg" role="status" id="fm"></div>
 <button id="un" onclick="undo()">Deshacer</button>
 <p><strong>Fin del recorrido.</strong></p><button class="p" onclick="again()">Repetir el recorrido</button></div></section>
@@ -83,7 +83,7 @@ label{font-weight:600}.sw{display:flex;align-items:center;gap:10px;min-height:48
 <script>
 var cur=1,P={n:'',d:4,r:1,v:'f'};
 function days(s){if(!s)return 4;var a=new Date();a.setHours(0,0,0,0);return Math.round((new Date(s+'T00:00:00')-a)/864e5)}
-function ch(d){return d<=0?['c-dead','⚠ Caduca hoy','dead']:d<=3?['c-soon','⏰ Caduca en '+d+' días','soon']:['c-ok','✓ En buen estado','']}
+function ch(d){return d<=0?['c-dead','⚠ Caduca hoy','dead']:d<=3?['c-soon','⏰ Caduca en '+d+' días','soon']:['c-ok','✓ Dentro de fecha','']}
 function vt(v){return v=='o'?'nada (oculto)':v=='t'?'todo el producto':'solo la fecha de caducidad'}
 function go(n){cur=n;for(var i=1;i<=5;i++)document.getElementById('P'+i).classList.toggle('on',i==n);
 document.getElementById('pn').textContent='Paso '+n+' de 5';document.getElementById('pb').style.width=n*20+'%';
